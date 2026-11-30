@@ -71,7 +71,7 @@ The dashboard runs without AI. Live analyst answers require a Gemini API key.
 - **Local:** copy `.env.example` to `.env`, add `GEMINI_API_KEY`, then restart the local server. The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to another model enabled for the key if needed.
 - **Vercel:** add `GEMINI_API_KEY` as an encrypted Environment Variable in the Vercel project settings and redeploy. Do not put the key in browser code or commit `.env`, `.env.local`, or deployment files containing credentials.
 
-The demo is currently deployed at [risa-attendee-growth-center.vercel.app](https://risa-attendee-growth-center.vercel.app). Vercel deployment protection is enabled, so viewers need authorized access. Do not expose a public AI endpoint without adding appropriate access controls and usage limits.
+The demo is publicly accessible at [risa-attendee-growth-center.vercel.app](https://risa-attendee-growth-center.vercel.app). The source code and optional original assignment reference are in the [public GitHub repository](https://github.com/bannnuuuu/risa-attendee-growth-center). The AI endpoint is reachable from the public demo; the Gemini key remains server-side, but this single-user assignment demo does not provide app-level authentication or request rate limiting. Monitor API usage and re-enable access protection or add rate limits before broad promotion.
 
 ## Deployment
 
@@ -80,7 +80,7 @@ This is a Vercel-compatible static app with two serverless API routes (`/api/sta
 1. Install/use the Vercel CLI and log in.
 2. From this folder, link the project or create a new one, then run `vercel --prod`.
 3. Configure `GEMINI_API_KEY` in the project's encrypted environment settings and redeploy to enable AI.
-4. Keep deployment protection on for private review, or configure access controls and usage limits before making an AI-enabled deployment public.
+4. The submitted demo is public. For a private deployment, enable Vercel Deployment Protection; before broad public promotion, add suitable access controls and request limits for the AI endpoint.
 
 The project excludes local environment files, `.vscode`, and README material from its Vercel upload through `.vercelignore`.
 
