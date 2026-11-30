@@ -1,0 +1,13 @@
+{
+  "name": "risa-attendee-growth-center",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "check": "node scripts/check.js"
+  }
+}

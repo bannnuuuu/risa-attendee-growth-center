@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Growth Center · RISA Labs</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#overview"
+        ><span class="brand-mark">R</span
+        ><span>Growth Center<small>RISA LABS · ATTENDEE GROWTH</small></span></a
+      >
+      <div class="event-card">
+        <small>ACTIVE DATASET</small><b id="eventName">No dataset</b
+        ><span>Import a scenario to begin</span>
+      </div>
+      <nav id="nav">
+        <button class="active" data-view="overview">
+          ◫ <span>Overview</span></button
+        ><button data-view="campaigns">
+          ◎ <span>Campaign performance</span></button
+        ><button data-view="compare">⇄ <span>Compare &amp; trends</span></button
+        ><button data-view="execution">
+          ☑ <span>Experiments &amp; tasks</span></button
+        ><button data-view="analyst">✧ <span>AI analyst</span></button>
+      </nav>
+      <div class="side-bottom">
+        <button id="resetBtn">Clear active data</button
+        ><small>Saved datasets stay available in this browser</small>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><small>GROWTH CENTER /</small><b id="crumb">Overview</b></div>
+        <div class="top-actions">
+          <select id="datasetSelect" aria-label="Select dataset">
+            <option value="">No dataset selected</option></select
+          ><button
+            class="btn outline"
+            id="removeDataset"
+            title="Remove the selected imported file from this browser"
+          >
+            Remove</button
+          ><label class="btn outline" for="fileInput"
+            >Import CSV / XLSX / JSON</label
+          ><input
+            id="fileInput"
+            type="file"
+            accept=".csv,.xlsx,.json,text/csv,application/json"
+            multiple
+            hidden
+          /><span id="saveStatus">● Saved</span>
+        </div>
+      </header>
+      <div class="content">
+        <section class="view active" id="view-overview">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">ATTENDEE GROWTH · COMMAND CENTER</div>
+              <h1>Performance overview</h1>
+              <p id="sourceNote">Import campaign data</p>
+            </div>
+            <button class="btn outline" id="targetsBtn">
+              Edit targets &amp; assumptions
+            </button>
+          </div>
+          <div class="empty-workspace" id="emptyWorkspace" hidden>
+            <h2>No campaign data loaded</h2>
+            <p>
+              Import a campaign dataset to begin. Targets and constraints can be
+              entered separately.
+            </p>
+            <label class="btn primary" for="fileInput"
+              >Import campaign data</label
+            >
+          </div>
+          <div id="dashboardContent">
+            <div class="notice">
+              <b>Dataset context</b
+              ><span
+                >Actual campaign measures come from the selected dataset.
+                Targets and constraints are planning inputs; estimates stay
+                separate from actual results.</span
+              >
+            </div>
+            <div class="kpis" id="kpis"></div>
+            <div class="two-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>GROWTH FUNNEL</small>
+                    <h2>Reach to attendance</h2>
+                  </div>
+                </div>
+                <div id="funnel"></div>
+                <p class="footnote">
+                  Stage conversion is based on aggregate counts; the source does
+                  not link every person across every stage.
+                </p>
+              </article>
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>CAMPAIGN CONTRIBUTION</small>
+                    <h2 id="campaignChartTitle">Attendees by campaign</h2>
+                  </div>
+                  <select id="chartMetric">
+                    <option value="attendees">Attendees</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="registrations">Registrations</option>
+                    <option value="identified">Identified people</option>
+                    <option value="reach">Reported reach</option>
+                    <option value="sessions">Landing sessions</option>
+                    <option value="starts">Registration starts</option>
+                    <option value="impressions">Impressions</option>
+                    <option value="clicks">Clicks</option>
+                    <option value="spend">Spend</option>
+                  </select>
+                </div>
+                <div id="campaignBars"></div>
+                <p class="footnote">
+                  Attribution shows recorded source contribution; it does not
+                  prove incremental lift.
+                </p>
+              </article>
+            </div>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>ACTIVITY OVER TIME</small>
+                  <h2>Weekly marketing trend</h2>
+                </div>
+                <select id="weeklyMetric" aria-label="Weekly trend measure">
+                  <option value="reach">Reported reach</option>
+                  <option value="impressions">Impressions</option>
+                  <option value="clicks">Clicks</option>
+                  <option value="sessions">Landing sessions</option>
+                  <option value="starts">Registration starts</option>
+                  <option value="spend">Marketing spend</option>
+                </select>
+              </div>
+              <div id="weeklyTrend"></div>
+              <p class="footnote">
+                Dated marketing records are grouped into Monday-start weeks.
+                Only supplied activity is plotted.
+              </p>
+            </article>
+            <div class="two-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>TARGET PROGRESS</small>
+                    <h2>Actuals against plan</h2>
+                  </div>
+                </div>
+                <div id="targetProgress"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>DIAGNOSIS</small>
+                    <h2>What stands out</h2>
+                  </div>
+                </div>
+                <div id="insights"></div>
+              </article>
+            </div>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>REGISTRATION OUTCOMES</small>
+                  <h2>Current recorded status</h2>
+                </div>
+                <span class="muted small" id="outcomeTotal"></span>
+              </div>
+              <div class="outcomes" id="outcomes"></div>
+            </article>
+          </div>
+        </section>
+        <section class="view" id="view-campaigns">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">MEASURE &amp; DIAGNOSE</div>
+              <h1>Campaign performance</h1>
+              <p>
+                Edit campaign results and owners. Dashboard figures recalculate
+                from these records.
+              </p>
+            </div>
+            <button class="btn primary" id="addCampaign">
+              ＋ Add campaign
+            </button>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <small>CAMPAIGN EFFICIENCY</small>
+                <h2>Spend vs. selected outcome</h2>
+              </div>
+              <span class="muted small" id="impactAxisNote"
+                >X: spend · Y: attendees</span
+              >
+            </div>
+            <div id="campaignImpact"></div>
+            <p class="footnote">
+              Each dot is one attributed campaign. This shows recorded
+              association, not causal return; unattributed records are excluded.
+            </p>
+          </article>
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Campaign</th>
+                    <th>Owner</th>
+                    <th>Reach</th>
+                    <th>Sessions</th>
+                    <th>Starts</th>
+                    <th>Registrations</th>
+                    <th>Confirmed</th>
+                    <th>Attendees</th>
+                    <th>Spend</th>
+                    <th>Cost / attendee</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="campaignTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <small>DATA DEFINITIONS</small>
+                <h2>What the measures mean</h2>
+              </div>
+            </div>
+            <div id="definitions" class="definitions"></div>
+          </article>
+        </section>
+        <section class="view" id="view-compare">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">COMPARE SCENARIOS</div>
+              <h1>Compare datasets &amp; trends</h1>
+              <p>
+                Compare recorded metrics across selected datasets. Trend charts
+                appear only when dated activity is available.
+              </p>
+            </div>
+            <div class="compare-controls">
+              <label
+                >Compare with
+                <select id="compareSelect">
+                  <option value="">Choose another dataset</option>
+                </select></label
+              ><select id="compareMetric" aria-label="Comparison measure">
+                <option value="attendees">Attendees</option>
+                <option value="registrations">Registrations</option>
+                <option value="confirmed">Confirmed registrations</option>
+                <option value="sessions">Landing sessions</option>
+                <option value="starts">Registration starts</option>
+                <option value="reach">Reach</option>
+                <option value="impressions">Impressions</option>
+                <option value="clicks">Clicks</option>
+                <option value="spend">Spend</option>
+              </select>
+            </div>
+          </div>
+          <div id="compareEmpty" class="empty-workspace">
+            <h2>Select a second dataset</h2>
+            <p>
+              Import a second dataset to compare its results with the active
+              dataset. With one dataset, use the overview to inspect current
+              performance.
+            </p>
+          </div>
+          <div id="compareContent" hidden>
+            <div class="two-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>OUTCOME COMPARISON</small>
+                    <h2 id="compareTitle">Selected measure</h2>
+                  </div>
+                </div>
+                <div id="compareBars"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <small>FUNNEL RATES</small>
+                    <h2>Stage-to-stage conversion</h2>
+                  </div>
+                </div>
+                <div id="compareRates"></div>
+              </article>
+            </div>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>CAMPAIGN BREAKDOWN</small>
+                  <h2>Campaign contribution in each dataset</h2>
+                </div>
+              </div>
+              <div id="compareCampaigns"></div>
+              <p class="footnote">
+                Bars compare recorded totals. Different attribution rules or
+                time periods can make a direct comparison misleading.
+              </p>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>TIME SERIES</small>
+                  <h2>Activity over time</h2>
+                </div>
+              </div>
+              <div id="trendChart"></div>
+              <p class="footnote">
+                Only dated weekly or daily records are plotted. Aggregate totals
+                are not spread across dates.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="view" id="view-execution">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">TURN INSIGHTS INTO WORK</div>
+              <h1>Experiments &amp; action tracker</h1>
+              <p>
+                Run a test, set a success threshold, assign an owner and
+                deadline, then record the decision your results support.
+              </p>
+            </div>
+            <div class="execution-actions">
+              <button class="btn outline" id="addBet">＋ Add experiment</button
+              ><button class="btn primary" id="addTask">＋ Add task</button>
+            </div>
+          </div>
+          <div class="notice">
+            <b>How this helps</b
+            ><span
+              >Track who will test each idea and what result will trigger scale,
+              change, or stop. Lift estimates remain hypotheses until observed
+              in the active dataset.</span
+            >
+          </div>
+          <div class="two-col">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>TESTS TO RUN</small>
+                  <h2>Hypotheses &amp; decision rules</h2>
+                </div>
+              </div>
+              <div id="bets"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>OWNERS &amp; DEADLINES</small>
+                  <h2>Action items</h2>
+                </div>
+              </div>
+              <div id="tasks"></div>
+            </article>
+          </div>
+        </section>
+        <section class="view" id="view-analyst">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">EVIDENCE TO ACTION</div>
+              <h1>AI Growth Analyst</h1>
+              <p>
+                Ask what changed, where to focus, or how to act on this dataset.
+              </p>
+            </div>
+            <span id="aiStatus" class="status">Checking connection…</span>
+          </div>
+          <div class="two-col analyst-grid">
+            <article class="panel chat-panel">
+              <div class="chat-head">
+                <b>Growth Analyst</b
+                ><span class="muted small"
+                  >Uses selected and comparison data when available</span
+                >
+              </div>
+              <div id="messages" class="messages">
+                <div class="assistant">
+                  Select or import a dataset to start. I can compare its
+                  metrics, explain the evidence limits, and turn a
+                  recommendation into a task after you confirm.
+                </div>
+              </div>
+              <div class="prompt-chips">
+                <button>What changed between the two datasets?</button
+                ><button>Which funnel step should we investigate first?</button
+                ><button>
+                  Recommend one action within the current budget.
+                </button>
+              </div>
+              <form id="chatForm">
+                <textarea
+                  id="chatInput"
+                  rows="2"
+                  placeholder="Ask about the selected data or decision…"
+                ></textarea
+                ><button class="btn primary">Send</button>
+              </form>
+              <small class="muted"
+                >The analyst can suggest a task. It is only saved after you
+                confirm.</small
+              >
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <small>LIVE DECISION CONTEXT</small>
+                  <h2>Data, constraints &amp; limits</h2>
+                </div>
+              </div>
+              <div id="aiContext" class="context"></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="modal">
+      <form id="modalForm">
+        <div class="modal-head">
+          <h2 id="modalTitle"></h2>
+          <button type="button" class="close" id="closeModal">×</button>
+        </div>
+        <div id="modalBody"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn outline" id="cancelModal">
+            Cancel</button
+          ><button class="btn primary" id="saveModal">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>

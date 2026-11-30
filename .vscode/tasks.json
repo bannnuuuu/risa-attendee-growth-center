@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start RISA Growth Center",
+      "type": "process",
+      "command": "node",
+      "args": ["server.js"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check application code",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/check.js"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

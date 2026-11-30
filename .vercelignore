@@ -1,0 +1,7 @@
+.env
+.env.*
+.vscode
+README.md
+*.log
+.DS_Store
+.vercel

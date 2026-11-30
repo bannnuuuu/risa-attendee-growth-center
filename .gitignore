@@ -1,0 +1,12 @@
+.env
+.env.*
+.env*
+!.env.example
+node_modules/
+.vercel/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
