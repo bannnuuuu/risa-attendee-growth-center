@@ -100,6 +100,12 @@ const tabs = {
     ["p1", "external", "c1"],
     ["p2", "internal", "c1"],
   ],
+  "Interest and Engagement": [
+    ["interaction_id", "person_id", "campaign_id", "event_type", "occurred_at"],
+    ["i1", "p1", "c1", "page_visit", "2026-10-01"],
+    ["i2", "p1", "c1", "registration_start", "2026-10-08"],
+    ["i3", "p2", "c1", "page_visit", "2026-10-08"],
+  ],
   Registrations: [
     ["registration_id", "person_id", "campaign_id"],
     ["r1", "p1", "c1"],
@@ -161,11 +167,47 @@ assert.equal(
   "missing target values must remain missing",
 );
 assert.equal(assignment.currency, "USD");
+assert.equal(assignment.interactionBreakdown.page_visit, 1);
+assert.equal(assignment.interactionBreakdown.registration_start, 1);
+assert.equal(ambassadors.interactions, 2);
+assert.equal(
+  ambassadors.weekly.find((w) => w.week === "2026-10-08").interactions,
+  1,
+);
+
+const original = JSON.parse(
+  fs.readFileSync("data/reference/attendee_growth_original.json", "utf8"),
+);
+const originalData = context.assignmentWorkbookToDataset(
+  original,
+  "attendee_growth_original.json",
+);
+assert.equal(originalData.interactionBreakdown.page_visit, 3500);
+assert.equal(originalData.interactionBreakdown.brochure_download, 1818);
+assert.equal(originalData.interactionBreakdown.registration_start, 3075);
+assert.equal(
+  Object.values(originalData.interactionBreakdown).reduce(
+    (sum, n) => sum + n,
+    0,
+  ),
+  11650,
+);
+assert.equal(
+  originalData.campaigns.reduce((n, c) => n + c.attendees, 0),
+  2050,
+);
+assert.equal(
+  originalData.campaigns.reduce((n, c) => n + c.confirmed, 0),
+  2500,
+);
 
 vm.runInContext('data = {currency: "USD"}', context);
 assert.match(vm.runInContext("money(1250)", context), /^\$1,250$/);
 
 console.log("✓ unseen CSV import, aggregation, dates, and currency");
 console.log(
-  "✓ assignment workbook aggregation, latest status, internal exclusion, and check-in deduplication",
+  "✓ assignment workbook aggregation, latest status, internal exclusion, check-in deduplication, and engagement events",
+);
+console.log(
+  "✓ original assignment reference retained and usable for chatbot data snapshots",
 );

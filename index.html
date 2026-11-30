@@ -75,6 +75,13 @@
             <label class="btn primary" for="fileInput"
               >Import campaign data</label
             >
+            <button class="btn outline" id="loadReference" type="button">
+              Load original assignment data
+            </button>
+            <small
+              >Optional fictional historical data for testing. It is not loaded
+              by default.</small
+            >
           </div>
           <div id="dashboardContent">
             <div class="notice">
@@ -116,6 +123,7 @@
                     <option value="starts">Registration starts</option>
                     <option value="impressions">Impressions</option>
                     <option value="clicks">Clicks</option>
+                    <option value="interactions">Tracked interactions</option>
                     <option value="spend">Spend</option>
                   </select>
                 </div>
@@ -139,6 +147,7 @@
                   <option value="sessions">Landing sessions</option>
                   <option value="starts">Registration starts</option>
                   <option value="spend">Marketing spend</option>
+                  <option value="interactions">Tracked interactions</option>
                 </select>
               </div>
               <div id="weeklyTrend"></div>
@@ -223,6 +232,7 @@
                     <th>Confirmed</th>
                     <th>Attendees</th>
                     <th>Spend</th>
+                    <th>Interactions</th>
                     <th>Cost / attendee</th>
                     <th></th>
                   </tr>
@@ -252,6 +262,9 @@
               </p>
             </div>
             <div class="compare-controls">
+              <button class="btn outline" id="importComparison" type="button">
+                Import dataset to compare
+              </button>
               <label
                 >Compare with
                 <select id="compareSelect">
@@ -266,6 +279,7 @@
                 <option value="reach">Reach</option>
                 <option value="impressions">Impressions</option>
                 <option value="clicks">Clicks</option>
+                <option value="interactions">Tracked interactions</option>
                 <option value="spend">Spend</option>
               </select>
             </div>

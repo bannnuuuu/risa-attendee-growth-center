@@ -1,7 +1,8 @@
 const KEY = "risa-growth-center-library-v5",
   PREVIOUS_KEY = "risa-growth-center-library-v4",
   LEGACY_KEY = "risa-growth-center-library-v3",
-  OLD_KEY = "risa-growth-center-workspace-v2";
+  OLD_KEY = "risa-growth-center-workspace-v2",
+  REFERENCE_DATASET_ID = "risa-attendee-growth-original-reference";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) =>
@@ -58,6 +59,7 @@ function blankState() {
       venueCapacity: null,
     },
     campaigns: [],
+    interactionBreakdown: null,
     bets: [],
     tasks: [],
     chat: [],
@@ -318,6 +320,7 @@ const fieldKeys = [
   "impressions",
   "clicks",
   "identified",
+  "interactions",
 ];
 function available(k) {
   return (data.availableFields || []).includes(k);
@@ -334,6 +337,7 @@ function drawBars(metric) {
       starts: "Registration starts",
       impressions: "Impressions",
       clicks: "Clicks",
+      interactions: "Tracked interactions",
       spend: "Marketing spend",
     }[metric] || metric;
   $("#campaignChartTitle").textContent = `${title} by campaign`;
@@ -359,6 +363,7 @@ function drawCampaignImpact(metric) {
   if (!node) return;
   const labels = {
     attendees: "attendees",
+    interactions: "tracked interactions",
     confirmed: "confirmed registrations",
     registrations: "registrations",
     identified: "identified people",
@@ -492,15 +497,15 @@ function renderCampaigns() {
     ? data.campaigns
         .map(
           (c, i) =>
-            `<tr><td><b>${esc(c.name)}</b><small>${esc(c.objective || "")}</small></td><td>${esc(c.owner || "Unassigned")}</td><td>${available("reach") ? num(c.reach) : "—"}</td><td>${available("sessions") ? num(c.sessions) : "—"}</td><td>${available("starts") ? num(c.starts) : "—"}</td><td>${available("registrations") ? num(c.registrations) : "—"}</td><td>${available("confirmed") ? num(c.confirmed) : "—"}</td><td><b>${available("attendees") ? num(c.attendees) : "—"}</b></td><td>${available("spend") ? money(c.spend) : "—"}</td><td>${available("attendees") && available("spend") && c.attendees ? money(c.spend / c.attendees) : "—"}</td><td><button class="text-btn" data-campaign="${i}">Edit</button></td></tr>`,
+            `<tr><td><b>${esc(c.name)}</b><small>${esc(c.objective || "")}</small></td><td>${esc(c.owner || "Unassigned")}</td><td>${available("reach") ? num(c.reach) : "—"}</td><td>${available("sessions") ? num(c.sessions) : "—"}</td><td>${available("starts") ? num(c.starts) : "—"}</td><td>${available("registrations") ? num(c.registrations) : "—"}</td><td>${available("confirmed") ? num(c.confirmed) : "—"}</td><td><b>${available("attendees") ? num(c.attendees) : "—"}</b></td><td>${available("spend") ? money(c.spend) : "—"}</td><td>${available("interactions") ? num(c.interactions) : "—"}</td><td>${available("attendees") && available("spend") && c.attendees ? money(c.spend / c.attendees) : "—"}</td><td><button class="text-btn" data-campaign="${i}">Edit</button></td></tr>`,
         )
         .join("")
-    : '<tr><td colspan="11" class="muted">Choose or import a dataset to view campaign performance.</td></tr>';
+    : '<tr><td colspan="12" class="muted">Choose or import a dataset to view campaign performance.</td></tr>';
   $$("[data-campaign]").forEach(
     (b) => (b.onclick = () => editCampaign(+b.dataset.campaign)),
   );
   $("#definitions").innerHTML =
-    `<p><b>Reach:</b> total campaign-reported reach; it may not be deduplicated.</p><p><b>Registrations:</b> registration records attributed to a campaign, when supplied.</p><p><b>Confirmed:</b> confirmed registrations, when supplied.</p><p><b>Attendees:</b> recorded attendees or check-ins, based on the uploaded field definition.</p><p><b>Cost per attendee:</b> campaign spend ÷ attributed attendees. Shown only when both fields are available.</p>`;
+    `<p><b>Reach:</b> total campaign-reported reach; it may not be deduplicated.</p><p><b>Tracked interactions:</b> event rows from the Interest and Engagement tab, counted as events rather than unique people.</p><p><b>Registrations:</b> registration records attributed to a campaign, when supplied.</p><p><b>Confirmed:</b> confirmed registrations, when supplied.</p><p><b>Attendees:</b> recorded attendees or check-ins, based on the uploaded field definition.</p><p><b>Cost per attendee:</b> campaign spend ÷ attributed attendees. Shown only when both fields are available.</p>`;
 }
 function renderExecution() {
   $("#bets").innerHTML = data.bets.length
@@ -536,6 +541,7 @@ function renderContext() {
       impressions: "impressions",
       clicks: "clicks",
       identified: "identified people",
+      interactions: "tracked interactions (events, not unique people)",
     },
     comparison = getDataset($("#compareSelect")?.value),
     comparisonText =
@@ -543,7 +549,15 @@ function renderContext() {
         ? `Comparing with ${comparison.datasetName || comparison.workspace.event}.`
         : "No comparison dataset selected.";
   $("#aiContext").innerHTML =
-    `<div><b>Selected dataset</b><span>${esc(data.datasetName || data.workspace.event || "No dataset")} · ${esc(data.workspace.source || "Unknown source")}</span></div><div><b>Available measures</b><span>${data.availableFields.length ? data.availableFields.map((k) => labels[k] || k).join(", ") : "No campaign measures loaded"}</span></div><div><b>Planning constraints</b><span>${data.targets.baseAttendees == null ? "Base target not set" : `Base target ${num(data.targets.baseAttendees)}`}; ${data.targets.stretchAttendees == null ? "stretch target not set" : `stretch ${num(data.targets.stretchAttendees)}`}; ${data.targets.budget == null ? "budget not set" : `budget ${money(data.targets.budget)}`}; ${data.targets.showRate == null ? "show-up rate not set" : `show-up assumption ${Math.round(data.targets.showRate * 100)}%`}; venue capacity ${data.targets.venueCapacity == null ? "not provided" : num(data.targets.venueCapacity)}.</span></div><div><b>Comparison</b><span>${esc(comparisonText)}</span></div><div><b>Evidence limits</b><span>Only supplied fields are analyzed. Aggregate funnels may not represent individual journeys; attribution does not prove causal impact.</span></div>`;
+    `<div><b>Selected dataset</b><span>${esc(data.datasetName || data.workspace.event || "No dataset")} · ${esc(data.workspace.source || "Unknown source")}</span></div><div><b>Available measures</b><span>${data.availableFields.length ? data.availableFields.map((k) => labels[k] || k).join(", ") : "No campaign measures loaded"}</span></div>${
+      data.interactionBreakdown
+        ? `<div><b>Interaction types</b><span>${Object.entries(
+            data.interactionBreakdown,
+          )
+            .map(([k, v]) => `${esc(k)}: ${num(v)}`)
+            .join(" · ")}</span></div>`
+        : ""
+    }<div><b>Planning constraints</b><span>${data.targets.baseAttendees == null ? "Base target not set" : `Base target ${num(data.targets.baseAttendees)}`}; ${data.targets.stretchAttendees == null ? "stretch target not set" : `stretch ${num(data.targets.stretchAttendees)}`}; ${data.targets.budget == null ? "budget not set" : `budget ${money(data.targets.budget)}`}; ${data.targets.showRate == null ? "show-up rate not set" : `show-up assumption ${Math.round(data.targets.showRate * 100)}%`}; venue capacity ${data.targets.venueCapacity == null ? "not provided" : num(data.targets.venueCapacity)}.</span></div><div><b>Comparison</b><span>${esc(comparisonText)}</span></div><div><b>Evidence limits</b><span>Only supplied fields are analyzed. Aggregate funnels may not represent individual journeys; attribution does not prove causal impact.</span></div>`;
 }
 function field(name, label, val, type = "text", step = "") {
   return `<label class="field"><span>${label}</span><input name="${name}" type="${type}" value="${esc(val ?? "")}" ${type === "number" ? 'step="' + (step || "1") + '" min="0"' : ""}></label>`;
@@ -707,6 +721,8 @@ function bind() {
     }
   };
   $("#fileInput").onchange = importFiles;
+  $("#loadReference").onclick = loadReferenceDataset;
+  $("#importComparison").onclick = () => $("#fileInput").click();
   $("#modalForm").onsubmit = (e) => {
     e.preventDefault();
     try {
@@ -788,6 +804,7 @@ const aliases = {
   ],
   impressions: ["impressions"],
   clicks: ["clicks"],
+  interactions: ["interactions", "tracked interactions", "engagements"],
   identified: [
     "identified",
     "identified people",
@@ -1023,11 +1040,13 @@ function assignmentWorkbookToDataset(sheets, fileName) {
     }
     return null;
   };
-  const number = (x) => {
+  const number = (x, allowNegative = false) => {
     if (x == null || String(x).trim() === "") return null;
     const n = Number(String(x).replace(/[₹,$,\s]/g, ""));
-    if (!Number.isFinite(n) || n < 0)
-      throw Error(`Invalid non-negative number in assignment workbook: ${x}`);
+    if (!Number.isFinite(n) || (!allowNegative && n < 0))
+      throw Error(
+        `Invalid ${allowNegative ? "number" : "non-negative number"} in assignment workbook: ${x}`,
+      );
     return n;
   };
   const date = (x) => isoDate(x);
@@ -1057,6 +1076,8 @@ function assignmentWorkbookToDataset(sheets, fileName) {
       spend: 0,
       impressions: 0,
       clicks: 0,
+      interactions: 0,
+      interactionTypes: {},
     };
     campaigns.push(campaign);
     byName.set(name, campaign);
@@ -1083,6 +1104,8 @@ function assignmentWorkbookToDataset(sheets, fileName) {
         spend: 0,
         impressions: 0,
         clicks: 0,
+        interactions: 0,
+        interactionTypes: {},
       };
       campaigns.push(c);
       byName.set(c.name, c);
@@ -1109,7 +1132,7 @@ function assignmentWorkbookToDataset(sheets, fileName) {
     for (const [field, columns] of Object.entries(dailyMap)) {
       const v = value(row, ...columns);
       if (v != null) {
-        c[field] += number(v);
+        c[field] += number(v, field === "spend");
         available.add(field);
       }
     }
@@ -1131,7 +1154,7 @@ function assignmentWorkbookToDataset(sheets, fileName) {
       }
       for (const [field, columns] of Object.entries(dailyMap)) {
         const v = value(row, ...columns);
-        if (v != null) w[field] += number(v);
+        if (v != null) w[field] += number(v, field === "spend");
       }
     }
   }
@@ -1167,6 +1190,34 @@ function assignmentWorkbookToDataset(sheets, fileName) {
   const eligible = (row) =>
       !people.length || externalIds.has(String(value(row, "person_id") || "")),
     registrationMap = new Map();
+  const interactionRows = find([
+      "Interest and Engagement",
+      "Engagements",
+      "Interactions",
+    ]),
+    interactionBreakdown = {};
+  for (const row of interactionRows) {
+    if (!eligible(row)) continue;
+    const type = String(
+      value(row, "event_type", "interaction_type", "type") || "Unspecified",
+    );
+    interactionBreakdown[type] = (interactionBreakdown[type] || 0) + 1;
+    const campaign = campaignFor(row);
+    campaign.interactions++;
+    campaign.interactionTypes[type] =
+      (campaign.interactionTypes[type] || 0) + 1;
+    const day = date(value(row, "occurred_at", "activity_date", "date"));
+    if (day) {
+      campaign.weekly ??= [];
+      let week = campaign.weekly.find((item) => item.week === day);
+      if (!week) {
+        week = { week: day, interactions: 0 };
+        campaign.weekly.push(week);
+      }
+      week.interactions = (Number(week.interactions) || 0) + 1;
+    }
+  }
+  if (interactionRows.length) available.add("interactions");
   for (const row of registrations) {
     const id = String(value(row, "registration_id") || "");
     if (!id || !eligible(row) || registrationMap.has(id)) continue;
@@ -1258,6 +1309,7 @@ function assignmentWorkbookToDataset(sheets, fileName) {
     currency: String(value(event, "currency") || "INR"),
     targets,
     campaigns,
+    interactionBreakdown,
     bets: [],
     tasks: [],
     chat: [],
@@ -1422,6 +1474,39 @@ async function importFiles(e) {
     e.target.value = "";
   }
 }
+async function loadReferenceDataset() {
+  try {
+    let reference = library.find(
+      (item) => item.datasetId === REFERENCE_DATASET_ID,
+    );
+    if (!reference) {
+      const response = await fetch(
+        "/data/reference/attendee_growth_original.json",
+      );
+      if (!response.ok)
+        throw Error("The reference dataset could not be loaded.");
+      const workbook = await response.json();
+      reference = assignmentWorkbookToDataset(
+        workbook,
+        "attendee_growth_original.json",
+      );
+      reference.datasetId = REFERENCE_DATASET_ID;
+      reference.datasetName = "Original assignment data · reference";
+      reference.workspace.name = "Original assignment data · reference";
+      reference.workspace.source =
+        "Original assignment dataset · fictional historical reference · loaded for testing";
+      reference.workspace.fictional = true;
+      library.unshift(reference);
+    }
+    activeId = reference.datasetId;
+    data = reference;
+    persist();
+    render();
+    toast("Original assignment reference loaded");
+  } catch (error) {
+    toast(error.message || "Could not load the reference dataset.");
+  }
+}
 function removeDataset() {
   if (!data.datasetId) return;
   if (
@@ -1459,6 +1544,7 @@ function drawWeeklyTrend(metric) {
       reach: "Reported reach",
       impressions: "Impressions",
       clicks: "Clicks",
+      interactions: "Tracked interactions",
       sessions: "Landing sessions",
       starts: "Registration starts",
       spend: "Marketing spend",
@@ -1719,6 +1805,7 @@ function snapshot() {
     },
     comparison: comparisonData,
     campaigns: data.campaigns,
+    interactionBreakdown: data.interactionBreakdown,
     bets: data.bets,
     tasks: data.tasks,
     missing: [

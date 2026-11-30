@@ -13,10 +13,10 @@ Requires Node.js 18 or newer. The dashboard has no package dependencies.
 
 ## Import data
 
-The app accepts CSV, standard `.xlsx`, and JSON. It does not ship with seeded event data. The assignment workbook is supported alongside generic campaign summaries.
+The app accepts CSV, standard `.xlsx`, and JSON. It starts with no active dataset. For chatbot evaluation, **Load original assignment data** explicitly loads the supplied fictional historical attendee dataset from `data/reference/attendee_growth_original.json`; it is never preselected and is not treated as a default event year. You can also import your own files, import several at once, and choose another dataset in **Compare & trends**. The **Import dataset to compare** button opens the same multi-file import flow.
 
 - **CSV:** use one row per campaign or campaign/date. Recognized headers include Campaign/Name/Channel; Reach; Sessions/Landing sessions; Starts/Registration starts; Registrations; Confirmed; Cancelled; Waitlisted; Interested; Attendees/Unique attendees/Check-ins; Spend/Marketing spend; Impressions; Clicks; Identified; and Date/Week/Activity date. Date columns enable weekly trends. For reliable date parsing, use ISO format (`YYYY-MM-DD`).
-- **XLSX:** supports standard `.xlsx` files up to 25 MB each (50 MB total per multi-file import). XLSX contents are limited to 100 MB expanded size for browser safety. A summary workbook can use a single sheet with a campaign/name column. The assignment workbook can include Campaigns, Daily Marketing, People, Registrations, Registration History, Check-ins, Targets, and Event tabs. Legacy `.xls` is not supported; save it as `.xlsx` or `.csv` first.
+- **XLSX:** supports standard `.xlsx` files up to 25 MB each (50 MB total per multi-file import). XLSX contents are limited to 100 MB expanded size for browser safety. A summary workbook can use a single sheet with a campaign/name column. The assignment workbook can include Campaigns, Daily Marketing, People, Interest and Engagement, Registrations, Registration History, Check-ins, Targets, and Event tabs. Engagement rows are counted as events (not unique people), grouped by event type, campaign, and date. Negative spend ledger adjustments are retained; negative count metrics and targets are rejected. Legacy `.xls` is not supported; save it as `.xlsx` or `.csv` first.
 - **JSON:** accepts a campaign array, an object with `campaigns`, `rows`, or `data`, or a multi-tab assignment-style object. A full workspace can include `workspace`, `currency`, `targets`, `bets`, and `tasks`. Campaign rows need a `name` or `campaign` property and metric fields such as `attendees`, `registrations`, and `spend`.
 
 Importing multiple files saves each as its own dataset. Changes to campaign rows, targets, experiments, and tasks are saved in the current browser. Campaign edits change aggregate totals; dated trends for edited measures are hidden until revised dated source data is imported. Use the dataset selector to switch workspaces, **Compare & trends** to compare two saved files, **Remove** to delete one saved dataset from this browser, or **Clear active data** to return to an empty workspace without deleting saved uploads.
@@ -42,7 +42,7 @@ Importing multiple files saves each as its own dataset. Changes to campaign rows
 
 ## Part 1 model, sources, and prioritization
 
-The strategy slides use the fictional prior-event dataset supplied with the assignment. Those values are reference evidence for the strategy only; the product does not preload them or treat 2025 as a default year. No outside city-size or attendee-pool data is embedded in the model. The Bengaluru choice and campus/startup audience focus are qualitative assumptions to validate with participating colleges and partners.
+The strategy slides use the fictional prior-event dataset supplied with the assignment. The original attendee dataset is preserved in `data/reference/attendee_growth_original.json` for explicit chatbot and product testing. The dashboard still starts blank; users load this reference only when they choose it. It is not treated as a default year or live event. No outside city-size or attendee-pool data is embedded in the model. The Bengaluru choice and campus/startup audience focus are qualitative assumptions to validate with participating colleges and partners.
 
 The prior-event figures used in the slides are approximately 669,000 reported reach, 24,736 event-page sessions, 5,574 registration starts, 2,500 confirmed registrations, 2,050 external attendees, and ₹274,000 marketing spend.
 
@@ -62,7 +62,7 @@ Ideas are ranked using **impact × confidence ÷ effort**. Because the assignmen
 - Browser local storage for single-browser persistence.
 - Vercel for the hosted demo and serverless API routes.
 - Gemini API for the embedded analyst when `GEMINI_API_KEY` is configured. Imported workspace snapshots are sent only when the user submits a chat question.
-- User-imported CSV, XLSX, or JSON files are the product's runtime data source. The check script uses a small synthetic unseen dataset; it does not ship as dashboard data.
+- User-imported CSV, XLSX, or JSON files are the product's runtime data source. The original assignment fixture is a separately selectable test reference, not a default workspace. The check script also exercises a synthetic unseen dataset.
 
 ## AI setup
 
